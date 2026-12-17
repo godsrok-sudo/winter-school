@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>겨울 계절학교</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="shared/app.css">
+</head>
+<body>
+<main class="home" id="home">
+  <div class="home-char" id="homeChar"></div>
+  <h1>겨울 계절학교</h1>
+  <p>아기 눈송이와 함께하는 국어·수학·영어 10일.</p>
+
+  <section id="devSec" aria-labelledby="devH">
+    <h2 id="devH">이 기기는 누구 것인가요?</h2>
+    <p id="devNow"></p>
+    <div class="dev-grid" id="devGrid"></div>
+  </section>
+
+  <section id="goSec" aria-labelledby="goH">
+    <h2 id="goH">오늘 수업 열기</h2>
+    <p>일차를 고르고 과목을 누르세요. 과목 순서는 그날 선생님이 정합니다.</p>
+    <div class="day-grid" id="dayGrid" role="group" aria-label="일차"></div>
+    <div class="subj-grid" id="subjGrid" style="margin-top:16px"></div>
+  </section>
+
+  <section aria-labelledby="setH">
+    <h2 id="setH">눈송이 이름과 소리</h2>
+    <label for="charName">눈송이 이름(1일차에 학생 A가 지은 이름. 기기마다 한 번 넣어요. 소리로는 「눈송이」라고 불러요.)</label>
+    <div class="row"><input type="text" id="charName" maxlength="12" autocomplete="off"><button type="button" id="charSave">이름 저장</button><button type="button" id="charClear">이름 지우기</button></div>
+    <label for="rate">말 빠르기</label>
+    <select id="rate"><option value="0.7">느리게</option><option value="0.85">보통</option><option value="1">조금 빠르게</option></select>
+    <label for="vol">소리 크기</label>
+    <select id="vol"><option value="0.5">작게</option><option value="0.8">보통</option><option value="1">크게</option></select>
+    <div class="row" style="margin-top:12px"><button type="button" id="testSound">소리 확인</button><span id="voiceState"></span></div>
+    <p id="setMsg" role="status"></p>
+    <h3 id="sfxH">효과음 들어 보기</h3>
+    <p class="note">수업 화면에서 단추를 누를 때 나는 소리예요. 「소리 크기」를 따라 함께 커지고 작아져요. 학생 B 아이폰 화면에서는 VoiceOver와 겹치지 않게 조금 작게 나요.</p>
+    <div class="row" id="sfxRow" role="group" aria-labelledby="sfxH"></div>
+  </section>
+
+  <section aria-labelledby="recH">
+    <h2 id="recH">수행 기록</h2>
+    <p>학생별로 문제마다 시도 횟수, 도움 여부, 걸린 시간이 이 기기에 남아요. <a href="report.html">수행 기록 보기</a>에서 학생 네 명을 한 표로 보고 글로 복사할 수 있어요.</p>
+    <details id="syncBox">
+      <summary>수행 기록 모으기(구글 시트, 기기마다 한 번 설정)</summary>
+      <p>교사 구글 시트 웹 앱으로 기록을 보내 모든 기기와 동료 선생님 기록을 한곳에 모아요. 주소와 반 코드는 이 기기에만 저장돼요. 학생 이름은 보내지 않고 별칭(A~D)만 보내요.</p>
+      <label for="syncTeacher">진행 교사 별칭(실명 대신 번호로만 보내요)</label>
+      <select id="syncTeacher"><option value="">고르지 않음</option><option>교사 1</option><option>교사 2</option><option>교사 3</option><option>교사 4</option><option>교사 5</option><option>교사 6</option></select>
+      <label for="syncUrl">웹 앱 주소(https://script.google.com/ 으로 시작)</label>
+      <input type="url" id="syncUrl" autocomplete="off" spellcheck="false" autocapitalize="off">
+      <label for="syncCode">반 코드</label>
+      <input type="text" id="syncCode" maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="off">
+      <div class="row" style="margin-top:10px"><button type="button" id="syncSave">저장</button><button type="button" id="syncPing">연결 시험</button><button type="button" id="syncNow">지금 보내기</button><button type="button" id="syncAll">이 기기 기록 모두 다시 보내기</button><button type="button" id="syncOff">이 기기에서 모으기 끄기</button></div>
+      <p id="syncMsg" role="status"></p>
+    </details>
+    <details>
+      <summary>이 기기 기록 지우기</summary>
+      <p>이 기기에 남은 기록만 지워요. 시트로 아직 못 보낸 기록은 보낼 상자에 남아 연결되면 보내요.</p>
+      <button type="button" id="logClear">이 기기 기록 모두 지우기</button>
+      <p id="logMsg" role="status"></p>
+    </details>
+  </section>
+
+  <details>
+    <summary>처음 쓰는 선생님께</summary>
+    <ul>
+      <li>기기마다 이 화면에서 「이 기기는 누구 것인가요?」를 한 번 고르면 기억합니다. 주소 끝에 ?who=board, ?who=teacher, ?who=A, ?who=B 를 붙여 홈 화면에 추가해 두면 바로 그 기기로 열립니다.</li>
+      <li>전자칠판은 함께 보는 화면(눈송이 장면, 오늘 낱말, 이야기, 그리기, 나누기, 끝 인사)입니다. 「다음」으로 넘깁니다.</li>
+      <li>교사 아이패드는 학생 C·D 차례입니다. 「모델 듣기」「C 틀 듣기」「D 촉구 듣기」「칭찬」, 가운데 큰 칸은 손을 잡고 함께 짚는 두드리기 칸입니다. 카드마다 학생 C·D 반응(반응함, 도움받아 반응, 반응 없음)을 누르면 걸린 시간과 함께 기록되고, 끝에 오늘 전체 기록을 남깁니다. 위 줄 「기록 보기」로 수행 기록을 봅니다.</li>
+      <li>학생 A 아이패드와 학생 B 아이폰은 혼자 푸는 문항입니다. 다 풀면 「선생님을 기다려요」가 나오고 혼자 다음 단계로 넘어가지 않습니다.</li>
+    </ul>
+  </details>
+  <p class="credit">음성: 타입캐스트(<a href="https://typecast.ai">typecast.ai</a>) AI 성우 애란, 케이티, 하율</p>
+</main>
+<script src="shared/core.js"></script>
+<script src="shared/character.js"></script>
+<script src="audio/manifest.js" onerror="void 0"></script>
+<script src="ko/days.js" onerror="void 0"></script>
+<script src="math/days.js" onerror="void 0"></script>
+<script src="en/days.js" onerror="void 0"></script>
+<script>
+(function () {
+  'use strict';
+  var W = window.WS, DAYS = self.WS_DAYS || {};
+  var SUBJ = { ko: '국어', math: '수학', en: '영어' };
+  var p = new URLSearchParams(location.search);
+  if (p.get('who') && W.Device.WHO[p.get('who')]) W.Device.set(p.get('who'));
+  var day = parseInt(W.load('ws.lastday', 1), 10) || 1;
+
+  document.getElementById('homeChar').innerHTML = WSChar.svg('hello', { title: '아기 눈송이' });
+
+  function b(label, cls, fn, attrs) {
+    var x = document.createElement('button'); x.type = 'button'; x.className = cls; x.textContent = label;
+    Object.keys(attrs || {}).forEach(function (k) { x.setAttribute(k, attrs[k]); });
+    x.addEventListener('click', function () { W.unlock(); fn(x); });
+    return x;
+  }
+  function renderDev() {
+    var who = W.Device.get(), g = document.getElementById('devGrid');
+    document.getElementById('devNow').textContent = who ? '지금: ' + W.Device.WHO[who] + '. 바꾸려면 아래에서 다시 고르세요.' : '아직 고르지 않았어요. 아래에서 하나를 고르세요.';
+    g.innerHTML = '';
+    Object.keys(W.Device.WHO).forEach(function (k) {
+      g.appendChild(b(W.Device.WHO[k], 'dev-btn', function () { W.Sfx.pick(); W.Device.set(k); renderDev(); renderGo(); document.getElementById('goH').scrollIntoView(); }, { 'aria-pressed': String(k === who) }));
+    });
+  }
+  function ready(s, n) { return !!(DAYS[s] && DAYS[s][n]); }
+  function renderGo() {
+    var who = W.Device.get();
+    document.getElementById('goSec').hidden = !who;
+    var dg = document.getElementById('dayGrid'); dg.innerHTML = '';
+    for (var n = 1; n <= 10; n++) (function (n) {
+      var any = Object.keys(SUBJ).some(function (s) { return ready(s, n); });
+      dg.appendChild(b(n + '일차' + (any ? '' : ' (준비 중)'), 'day-btn', function () { W.Sfx.tap(); day = n; W.save('ws.lastday', n); renderGo(); }, { 'aria-pressed': String(n === day) }));
+    })(n);
+    var sg = document.getElementById('subjGrid'); sg.innerHTML = '';
+    Object.keys(SUBJ).forEach(function (s) {
+      var ok = ready(s, day);
+      sg.appendChild(b(day + '일차 ' + SUBJ[s] + (ok ? ' 열기' : ' (준비 중)'), 'subj-btn', function () {
+        if (!ok) return;
+        W.Sfx.next(); var to = 'play.html?who=' + who + '&s=' + s + '&day=' + day; setTimeout(function () { location.href = to; }, 250); /* 넘김 소리가 끊기지 않게 */
+      }, { 'aria-disabled': String(!ok) }));
+    });
+  }
+
+  /* 눈송이 이름과 소리 */
+  var cn = document.getElementById('charName'), msg = document.getElementById('setMsg');
+  cn.value = W.Character.named() ? W.Character.name() : '';
+  document.getElementById('charSave').addEventListener('click', function () { W.Character.setName(cn.value); W.Sfx.done(); msg.textContent = W.Character.named() ? '눈송이 이름을 「' + W.Character.name() + '」(으)로 저장했어요.' : '이름이 비어 있어요.'; });
+  document.getElementById('charClear').addEventListener('click', function () { W.Character.setName(''); cn.value = ''; msg.textContent = '눈송이 이름을 지웠어요. 1일차 칠판에서 다시 짓습니다.'; });
+  var s = W.Settings.get(), rate = document.getElementById('rate'), vol = document.getElementById('vol');
+  rate.value = String(s.rate); vol.value = String(s.volume);
+  rate.addEventListener('change', function () { W.Settings.set({ rate: parseFloat(rate.value) }); msg.textContent = '말 빠르기를 바꿨어요.'; });
+  vol.addEventListener('change', function () { W.Settings.set({ volume: parseFloat(vol.value) }); msg.textContent = '소리 크기를 바꿨어요.'; });
+  var n = window.WS_AUDIO ? Object.keys(window.WS_AUDIO).length : 0;
+  document.getElementById('voiceState').textContent = n ? '미리 만든 음성 ' + n + '개가 있어요.' : '미리 만든 음성이 아직 없어 기계 음성으로 읽어요.';
+  [['tap', '누름'], ['pick', '고름'], ['right', '정답'], ['think', '다시 생각해 볼까요'], ['next', '넘김'], ['place', '블록 놓기'], ['done', '다 했어요'], ['drum', '학생 C 두드림'], ['bell', '눈송이 종소리']].forEach(function (x) {
+    var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = x[1];
+    bt.addEventListener('click', function () { W.unlock(); W.Sfx[x[0]](); });
+    document.getElementById('sfxRow').appendChild(bt);
+  });
+  (function () {
+    var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = '정답 소리 뒤 음성(순서 확인)';
+    bt.addEventListener('click', function () { W.unlock(); W.Sfx.right(); W.speak('맞았어요!'); });
+    document.getElementById('sfxRow').appendChild(bt);
+  })();
+  document.getElementById('testSound').addEventListener('click', function () { W.unlock(); W.Sfx.bell(); setTimeout(function () { W.speak('안녕! 나는 아기 눈송이야.', { role: 'c' }); }, 1200); });
+
+  /* 수행 기록 모으기 설정 */
+  var sm = document.getElementById('syncMsg'), su = document.getElementById('syncUrl'), sc = document.getElementById('syncCode'), stc = document.getElementById('syncTeacher');
+  function syncState() {
+    var c = W.Sync.get(); su.value = c.url; sc.value = c.code; stc.value = c.teacher;
+    var p = W.Sync.pending();
+    return (W.Sync.configured() ? '모으기 켜짐.' : '모으기 꺼짐(이 기기에만 남김).') + (p ? ' 보낼 기록 ' + p + '줄.' : '');
+  }
+  sm.textContent = syncState();
+  W.Sync.onChange(function (st) { if (st.error && st.error !== 'off') sm.textContent = st.error; else if (st.sent) sm.textContent = st.sent + '줄을 보냈어요. ' + syncState(); });
+  document.getElementById('syncSave').addEventListener('click', function () {
+    var url = su.value.trim();
+    if (url && !/^https?:\/\//.test(url)) { sm.textContent = '웹 앱 주소는 https:// 로 시작해야 해요.'; su.focus(); return; }
+    W.Sync.set({ url: url, code: sc.value, teacher: stc.value }); W.Sfx.done();
+    sm.textContent = '저장했어요. ' + syncState();
+  });
+  document.getElementById('syncPing').addEventListener('click', function () {
+    W.Sfx.tap(); sm.textContent = '연결을 시험하는 중이에요.';
+    W.Sync.ping().then(function (r) { sm.textContent = r.message; });
+  });
+  document.getElementById('syncNow').addEventListener('click', function () {
+    W.Sfx.tap(); sm.textContent = '보내는 중이에요.';
+    W.Sync.flush().then(function (st) { sm.textContent = st.error === 'off' ? '먼저 주소와 반 코드를 저장해 주세요.' : (st.error || (st.sent ? st.sent + '줄을 보냈어요. ' : '보낼 기록이 없어요. ') + syncState()); });
+  });
+  /* 저장 공간 문제 등으로 보낼 상자와 기기 기록이 어긋났을 때. 시트는 같은 기록번호를 고치므로 겹치지 않는다. */
+  document.getElementById('syncAll').addEventListener('click', function () {
+    W.Sfx.tap();
+    if (!W.Sync.configured()) { sm.textContent = '먼저 주소와 반 코드를 저장해 주세요.'; return; }
+    if (!W.Sync.requeue()) { sm.textContent = '기기 저장 공간이 모자라 다시 넣지 못했어요. 「지금 보내기」를 먼저 눌러 주세요.'; return; }
+    sm.textContent = '기기 기록 ' + W.Log.all().length + '줄을 다시 보내는 중이에요.';
+    W.Sync.flush().then(function (st) { sm.textContent = st.error || (st.sent + '줄을 보냈어요. ' + syncState()); });
+  });
+  document.getElementById('syncOff').addEventListener('click', function () {
+    if (!confirm('이 기기에서 기록 모으기를 끌까요? 주소와 반 코드를 지워요. 기록은 이 기기에 남아요.')) return;
+    W.Sync.set({ url: '', code: '' }); sm.textContent = '껐어요. ' + syncState();
+  });
+  var lm = document.getElementById('logMsg');
+  document.getElementById('logClear').addEventListener('click', function () { if (confirm('이 기기의 수행 기록을 모두 지울까요? 되돌릴 수 없어요.')) { W.Log.clear(); lm.textContent = '이 기기 기록을 지웠어요.'; } });
+
+  renderDev(); renderGo();
+})();
+</script>
+</body>
+</html>

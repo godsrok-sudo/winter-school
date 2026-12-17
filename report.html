@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>수행 기록 보기 · 겨울 계절학교</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="shared/app.css">
+<style>
+  .report { max-width: 1400px; }
+  .report label { display: block; font-weight: 700; margin-top: 8px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+  .filters select { font-size: 22px; padding: 8px; min-width: 150px; }
+  .tbl-wrap { overflow-x: auto; margin: 8px 0 24px; }
+  table.rep { border-collapse: collapse; font-size: 20px; min-width: 100%; }
+  table.rep caption { text-align: left; font-weight: 700; padding: 6px 0; }
+  table.rep th, table.rep td { border: 2px solid #557; padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.rep thead th { background: #13294a; position: sticky; top: 0; }
+  table.rep tbody th { background: #0f2240; }
+  .muted { opacity: .85; }
+</style>
+</head>
+<body>
+<main class="home report" id="report">
+  <h1>수행 기록 보기</h1>
+  <div class="row"><a class="btn-link" href="index.html">처음 화면</a> <button type="button" id="reload">다시 불러오기</button> <button type="button" id="sendNow">이 기기 기록 지금 보내기</button></div>
+  <p id="status" role="status"></p>
+
+  <section aria-labelledby="fH">
+    <h2 id="fH">거르기</h2>
+    <div class="filters">
+      <div><label for="fDate">날짜</label><select id="fDate"></select></div>
+      <div><label for="fDay">일차</label><select id="fDay"></select></div>
+      <div><label for="fSubj">과목</label><select id="fSubj"></select></div>
+      <div><label for="fStudent">학생</label><select id="fStudent"></select></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="sumH">
+    <h2 id="sumH">학생별 요약</h2>
+    <p class="muted">「혼자 해냄」은 스스로 맞음·그림 그림, 학생 C·D의 스스로 참여함(예전 기록의 낱말만 말함)을, 「도움받아 해냄」은 힌트 듣고 맞음, 학생 C·D의 듣고 따라 함·손 잡아 함께 함(예전 기록의 틀 따라 말함)을, 「정답 보고 함」은 정답을 듣거나 본 뒤 한 경우를, 「반응 없음」은 학생 C·D가 교사 차례에서 반응이 없던 경우를 셉니다. 학생 C·D는 그날 활동을 마칠 때 한 줄이 남습니다(2026-12-14부터 활동 4개, 「쉬고 싶어 함」은 「그 밖」으로 셉니다). 따라 말한 것은 이해한 것과 같지 않습니다. C·D가 함께 한 들려주기 횟수와 시간은 개인 값이 아니어서 시도·시간 칸을 비우고 메모에 적습니다. 예전 「마무리」 기록은 요약에서 뺍니다(예전 카드별 기록의 반응함·도움받아 반응도 함께 셉니다).</p>
+    <div class="tbl-wrap" id="sumBox"></div>
+  </section>
+
+  <section aria-labelledby="trH">
+    <h2 id="trH">날짜별 변화</h2>
+    <p class="muted">날짜 거르기와 상관없이 모든 날짜를 같은 학생·과목·유형끼리 비교합니다. 칸마다 그날의 평균 걸린 시간, 평균 시도 횟수, 문제 수입니다.</p>
+    <div class="tbl-wrap" id="trendBox"></div>
+  </section>
+
+  <section aria-labelledby="detH">
+    <h2 id="detH">문제별 기록</h2>
+    <div class="tbl-wrap" id="detBox"></div>
+  </section>
+
+  <section aria-labelledby="cpH">
+    <h2 id="cpH">글로 복사</h2>
+    <p class="muted">「문제별 기록 복사」는 칸을 탭으로 나눈 글이라 구글 시트나 엑셀에 붙여 넣으면 표가 됩니다.</p>
+    <div class="row"><button type="button" id="copySum">요약 글로 복사</button><button type="button" id="copyDet">문제별 기록 복사</button></div>
+    <textarea class="log-out" id="copyOut" readonly aria-label="복사한 글"></textarea>
+  </section>
+</main>
+<script src="shared/core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var W = window.WS;
+  var $ = function (id) { return document.getElementById(id); };
+  var statusEl = $('status');
+  var rows = [], fromSheet = false;
+  var SELF = ['스스로 맞음', '반응함', '그림 그림', '낱말만 말함', '스스로 참여함'], HELP = ['힌트 듣고 맞음', '도움받아 반응', '틀 따라 말함', '손 잡아 함께 함', '듣고 따라 함'], SHOWN = ['정답 보고 함'], NONE = ['반응 없음'];
+
+  function say(msg) { statusEl.textContent = msg; }
+  function num(v) { var n = Number(v); return v === '' || v == null || isNaN(n) ? null : n; }
+  function avg(list) { list = list.filter(function (x) { return x != null; }); return list.length ? list.reduce(function (a, b) { return a + b; }, 0) / list.length : null; }
+  function fmt(n, d) { return n == null ? '-' : (Math.round(n * Math.pow(10, d || 0)) / Math.pow(10, d || 0)).toString(); }
+  function el(tag, text, attrs) { var e = document.createElement(tag); if (text != null) e.textContent = text; Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+
+  /* 시트 기록과 이 기기 기록을 합친다(같은 기록번호면 나중 것) */
+  function merge(a, b) {
+    var by = {};
+    a.concat(b).forEach(function (r) { var o = by[r.id]; if (!o || String(r.t) > String(o.t)) by[r.id] = r; });
+    return Object.keys(by).map(function (k) { return by[k]; });
+  }
+  function sortRows(list) {
+    return list.slice().sort(function (x, y) {
+      return String(x.date).localeCompare(String(y.date)) || (num(x.day) || 0) - (num(y.day) || 0) || String(x.subject).localeCompare(String(y.subject)) ||
+        String(x.student).localeCompare(String(y.student)) || (num(x.round) || 0) - (num(y.round) || 0) ||
+        (num(x.item) == null ? 999 : num(x.item)) - (num(y.item) == null ? 999 : num(y.item)) || String(x.t).localeCompare(String(y.t));
+    });
+  }
+
+  function load() {
+    var local = W.Log.all();
+    rows = sortRows(local); fromSheet = false;
+    render();
+    if (!W.Sync.configured()) { say('이 기기 기록 ' + local.length + '줄만 보여요. 처음 화면 「수행 기록 모으기」에서 시트 웹 앱을 설정하면 모든 기기와 동료 선생님 기록을 함께 봐요.'); return; }
+    say('시트에서 기록을 불러오는 중이에요.');
+    W.Sync.fetchRows().then(function (sheetRows) {
+      rows = sortRows(merge(sheetRows, local)); fromSheet = true;
+      render();
+      var p = W.Sync.pending();
+      say('시트 기록과 이 기기 기록을 합쳐 ' + rows.length + '줄이에요.' + (p ? ' 아직 못 보낸 이 기기 기록이 ' + p + '줄 있어요.' : ''));
+    }).catch(function (e) {
+      say('시트에서 불러오지 못해 이 기기 기록 ' + local.length + '줄만 보여요. ' + (e && e.message && e.message !== 'off' && !/fetch|network|timeout/i.test(e.message) ? e.message : '인터넷 연결을 확인해 주세요.'));
+    });
+  }
+
+  /* ---------- 거르기 ---------- */
+  var F = { date: $('fDate'), day: $('fDay'), subject: $('fSubj'), student: $('fStudent') };
+  var keep = {};
+  function fillSelect(sel, values, label) {
+    var was = sel.value || keep[sel.id] || '';
+    sel.innerHTML = '';
+    sel.appendChild(el('option', '전체', { value: '' }));
+    values.forEach(function (v) { sel.appendChild(el('option', label ? label(v) : String(v), { value: String(v) })); });
+    sel.value = values.map(String).indexOf(was) >= 0 ? was : '';
+  }
+  function uniq(key) { var s = {}; rows.forEach(function (r) { if (r[key] !== '' && r[key] != null) s[r[key]] = 1; }); return Object.keys(s).sort(function (a, b) { return isNaN(a) || isNaN(b) ? a.localeCompare(b) : a - b; }); }
+  function filtered(ignoreDate) {
+    return rows.filter(function (r) {
+      return (ignoreDate || !F.date.value || String(r.date) === F.date.value) && (!F.day.value || String(r.day) === F.day.value) &&
+        (!F.subject.value || r.subject === F.subject.value) && (!F.student.value || r.student === F.student.value);
+    });
+  }
+  Object.keys(F).forEach(function (k) {
+    F[k].addEventListener('change', function () {
+      keep[F[k].id] = F[k].value; renderTables();
+      say('거르기를 바꿨어요. ' + filterText() + '. 문제별 기록 ' + filtered().length + '줄이에요.');
+    });
+  });
+  function filterText() {
+    return [F.date.value || '모든 날짜', F.day.value ? F.day.value + '일차' : '모든 일차', F.subject.value || '모든 과목', F.student.value ? '학생 ' + F.student.value : '모든 학생'].join(', ');
+  }
+
+  /* ---------- 표 ---------- */
+  function table(caption, head, body, rowHeader) {
+    var t = el('table', null, { class: 'rep' });
+    t.appendChild(el('caption', caption));
+    var th = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h, { scope: 'col' })); });
+    th.appendChild(tr); t.appendChild(th);
+    var tb = el('tbody');
+    body.forEach(function (cells) {
+      var r = el('tr');
+      cells.forEach(function (c, n) { r.appendChild(n === 0 && rowHeader ? el('th', c, { scope: 'row' }) : el('td', c)); });
+      tb.appendChild(r);
+    });
+    if (!body.length) { var r = el('tr'); var td = el('td', '해당하는 기록이 없어요.'); td.setAttribute('colspan', head.length); r.appendChild(td); tb.appendChild(r); }
+    t.appendChild(tb);
+    return t;
+  }
+  function isSummary(r) { return String(r.item) === '마무리'; }
+  function summaryData() {
+    var list = filtered().filter(function (r) { return !isSummary(r); });
+    var students = ['A', 'B', 'C', 'D'].filter(function (s) { return !F.student.value || F.student.value === s; });
+    return students.map(function (s) {
+      var m = list.filter(function (r) { return r.student === s; });
+      var cnt = function (set) { return m.filter(function (r) { return set.indexOf(r.result) >= 0; }).length; };
+      var self = cnt(SELF), help = cnt(HELP), shown = cnt(SHOWN), none = cnt(NONE);
+      var secs = m.map(function (r) { return num(r.sec); });
+      var total = secs.filter(function (x) { return x != null; }).reduce(function (a, b) { return a + b; }, 0);
+      return ['학생 ' + s, String(m.length), String(self), String(help), String(shown), String(none), String(m.length - self - help - shown - none),
+        fmt(avg(m.map(function (r) { return num(r.tries); })), 1), fmt(avg(secs), 1), fmt(total / 60, 1)];
+    });
+  }
+  var SUM_HEAD = ['학생', '기록 수', '혼자 해냄', '도움받아 해냄', '정답 보고 함', '반응 없음', '그 밖', '평균 시도 횟수', '평균 걸린 시간(초)', '모두 걸린 시간(분)'];
+  var DET_HEAD = ['날짜', '일차', '과목', '학생', '문제', '유형', '시도', '힌트', '한 글자 듣기', '결과', '걸린 초', '판', '기기', '교사', '메모'];
+  function detData() {
+    return filtered().map(function (r) {
+      return [String(r.date), r.day === '' ? '' : r.day + '일차', r.subject, r.student ? '학생 ' + r.student : '', String(r.item), r.type, String(r.tries),
+        r.hint, r.spell, r.result, r.sec === '' ? '' : String(r.sec), String(r.round), r.device, r.teacher, r.note].map(function (x) { return x == null ? '' : String(x); });
+    });
+  }
+  function trendData() {
+    var list = filtered(true).filter(function (r) { return !isSummary(r) && r.student; });
+    var dates = uniq('date').filter(function (d) { return list.some(function (r) { return String(r.date) === d; }); });
+    var groups = {};
+    list.forEach(function (r) { var k = r.student + '|' + r.subject + '|' + r.type; (groups[k] = groups[k] || []).push(r); });
+    var body = Object.keys(groups).sort().map(function (k) {
+      var g = groups[k], p = k.split('|');
+      var perDate = dates.map(function (d) {
+        var m = g.filter(function (r) { return String(r.date) === d; });
+        if (!m.length) return { text: '-', sec: null };
+        var s = avg(m.map(function (r) { return num(r.sec); })), t = avg(m.map(function (r) { return num(r.tries); }));
+        return { text: fmt(s, 1) + '초, 시도 ' + fmt(t, 1) + '번, ' + m.length + '문제', sec: s };
+      });
+      var have = perDate.filter(function (x) { return x.sec != null; });
+      var change = have.length < 2 ? '하루만 있음' : (function () {
+        var d = have[have.length - 1].sec - have[0].sec;
+        return Math.abs(d) < 0.5 ? '비슷함' : (d < 0 ? '처음보다 ' + fmt(-d, 1) + '초 빨라짐' : '처음보다 ' + fmt(d, 1) + '초 느려짐');
+      })();
+      return ['학생 ' + p[0], p[1], p[2]].concat(perDate.map(function (x) { return x.text; })).concat([change]);
+    });
+    return { head: ['학생', '과목', '유형'].concat(dates).concat(['변화']), body: body };
+  }
+
+  function renderTables() {
+    var f = filterText();
+    $('sumBox').innerHTML = ''; $('sumBox').appendChild(table('학생별 요약: ' + f, SUM_HEAD, summaryData(), true));
+    var tr = trendData();
+    $('trendBox').innerHTML = ''; $('trendBox').appendChild(table('날짜별 변화(같은 유형끼리)', tr.head, tr.body, true));
+    var det = detData();
+    $('detBox').innerHTML = ''; $('detBox').appendChild(table('문제별 기록 ' + det.length + '줄: ' + f, DET_HEAD, det, false));
+  }
+  function render() {
+    fillSelect(F.date, uniq('date'));
+    fillSelect(F.day, uniq('day'), function (v) { return v + '일차'; });
+    fillSelect(F.subject, uniq('subject'));
+    fillSelect(F.student, uniq('student').filter(function (s) { return /^[A-D]$/.test(s); }), function (v) { return '학생 ' + v; });
+    renderTables();
+  }
+
+  /* ---------- 복사 ---------- */
+  function copy(text, what) {
+    var out = $('copyOut'); out.value = text;
+    var done = function () { say(what + '을 복사했어요. 아래 글 칸에도 넣어 두었어요.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { out.select(); document.execCommand('copy'); done(); });
+    else { out.select(); document.execCommand('copy'); done(); }
+  }
+  $('copySum').addEventListener('click', function () {
+    var lines = summaryData().map(function (c) { return SUM_HEAD.map(function (h, n) { return h + ' ' + c[n]; }).join(', '); });
+    copy(lines.join('\n'), '요약');
+  });
+  $('copyDet').addEventListener('click', function () {
+    copy([DET_HEAD].concat(detData()).map(function (c) { return c.map(function (x) { return String(x).replace(/[\t\n]/g, ' '); }).join('\t'); }).join('\n'), '문제별 기록');
+  });
+  $('reload').addEventListener('click', load);
+  $('sendNow').addEventListener('click', function () {
+    if (!W.Sync.configured()) { say('시트 웹 앱이 설정되지 않아 보낼 곳이 없어요. 기록은 이 기기에 남아 있어요.'); return; }
+    say('보내는 중이에요.');
+    W.Sync.flush().then(function (st) { say(st.error ? st.error : (st.sent ? st.sent + '줄을 보냈어요.' : '보낼 기록이 없어요.')); if (!st.error) load(); });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

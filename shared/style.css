@@ -1,0 +1,49 @@
+/* 겨울 계절학교 공용 스타일. 담당: Claude(조정자). */
+:root {
+  --bg: #0b1a2e;        /* 짙은 남색: 저시력 고대비 바탕 */
+  --fg: #ffffff;
+  --accent: #ffd400;    /* 노랑: 강조·초점 */
+  --red: #e53935; --blue: #1e88e5; --green: #43a047; --yellow: #ffd400; --white: #ffffff;
+  --radius: 24px;
+  --font: "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font);
+  font-size: 32px; line-height: 1.5;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;           /* 두 번 눌러 확대 방지 */
+}
+button, select { font: inherit; }
+:focus-visible { outline: 6px solid var(--accent); outline-offset: 4px; }
+
+/* 교사 줄: 작고 위에 */
+.ws-teacher { display: flex; gap: 12px; padding: 8px 12px; background: #000; font-size: 20px; align-items: center; flex-wrap: wrap; }
+.ws-teacher button, .ws-teacher select { font-size: 20px; padding: 8px 14px; border-radius: 10px; border: 2px solid #888; background: #222; color: #fff; }
+
+/* 시작 막 */
+.ws-gate {
+  position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%;
+  background: var(--bg); color: var(--accent); border: 0;
+  font-size: 56px; font-weight: 700; padding: 40px;
+}
+
+/* 큰 선택 칸 */
+.ws-grid { display: grid; gap: 20px; padding: 20px; height: calc(100vh - 70px); }
+.ws-grid.n2 { grid-template-columns: 1fr 1fr; }
+.ws-grid.n3 { grid-template-columns: 1fr 1fr 1fr; }
+.ws-grid.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.ws-choice {
+  border: 6px solid var(--fg); border-radius: var(--radius);
+  background: #13294a; color: var(--fg);
+  font-size: 64px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 160px; padding: 12px;
+}
+.ws-choice.picked { border-color: var(--accent); box-shadow: 0 0 0 8px var(--accent) inset; }
+.ws-big { font-size: 96px; font-weight: 800; }
+
+/* 움직임 줄이기 */
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

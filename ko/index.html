@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국어 일차 고르기</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="ko.css">
+</head>
+<body>
+<nav class="ws-teacher" aria-label="교사 메뉴"><a href="../index.html" style="color:#fff;font-size:20px">처음 화면으로</a></nav>
+<main>
+  <h1 style="text-align:center;margin:12px 0">국어: 일차 고르기</h1>
+  <p style="text-align:center;font-size:24px;margin:0 16px">하루 활동은 인사와 이름 부르기, 낱말 듣고 고르기, 따라 말하기, 음절 톡톡, 낱말 읽기 차례로 이어집니다. 학생 모드는 활동 화면 맨 위 교사 줄에서 고릅니다.</p>
+  <div class="ko-days" id="days"></div>
+</main>
+<script src="../shared/core.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('days');
+  for (var d = 1; d <= 10; d++) {
+    var D = window.KO_DAYS[d];
+    var a = document.createElement('a');
+    a.className = 'ko-day';
+    a.href = 'play.html?day=' + d;
+    var b = document.createElement('b'); b.textContent = d + '일차'; a.appendChild(b);
+    var s = document.createElement('span'); s.textContent = D.theme; a.appendChild(s);
+    var sm = document.createElement('small');
+    sm.textContent = D.acts.map(function (x) { return x.title; }).join(', ');
+    a.appendChild(sm);
+    a.setAttribute('aria-label', d + '일차, ' + D.theme + '. 활동: 인사와 이름 부르기, ' + sm.textContent);
+    box.appendChild(a);
+  }
+})();
+</script>
+</body>
+</html>

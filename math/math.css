@@ -1,0 +1,23 @@
+main { padding: 16px; max-width: 1600px; margin: auto; }
+h1 { font-size: 52px; margin: 8px 0; }
+.instruction, .feedback { font-size: 48px; margin: 12px 0; }
+.feedback { color: var(--accent); min-height: 1.5em; }
+.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.days button { font-size: 48px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 65vh; }
+.choices .hint { outline: 8px solid var(--accent); outline-offset: -14px; }
+.teacher-notes-host { flex-basis: 100%; }
+.teacher-notes-host .teacher-notes { margin-top: 0; }
+.choices.single { grid-template-columns: 1fr; }
+.choices button { width: 100%; min-height: 240px; overflow-wrap: anywhere; }
+.choices button:first-child { background: #fff2a8; color: #101010; }
+.choices button:nth-child(2) { background: #13294a; color: white; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+button, select, input { touch-action: manipulation; }
+.controls button { padding: 12px; border: 3px solid white; border-radius: 12px; background: #13294a; color: white; }
+.teacher-notes { font-size: 22px; margin-top: 20px; user-select: text; }
+.teacher-notes p { margin: 8px 0; }
+.teacher-notes button, .teacher-notes select { font-size: 22px; }
+.summary { font-size: 26px; user-select: text; }
+a { color: var(--accent); }
+@media (max-width: 600px) { h1 { font-size: 48px; } .choices button { font-size: 48px; } }

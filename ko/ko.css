@@ -1,0 +1,53 @@
+/* 국어 전용 스타일. 공용 shared/style.css 위에 얹는다. 담당: Claude. */
+#stage { display: flex; flex-direction: column; height: calc(100vh - 60px); }
+.ko-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 22px; padding: 6px 16px; color: #c9d6e6; }
+.ko-prompt { font-size: 56px; font-weight: 800; text-align: center; color: var(--accent); padding: 4px 16px; min-height: 1.2em; }
+.ko-say { font-size: 48px; font-weight: 700; text-align: center; padding: 4px 16px; }
+.ko-huge { font-size: 112px; font-weight: 800; line-height: 1.2; }
+.ko-sub { font-size: 48px; font-weight: 400; opacity: .9; }
+@media (max-width: 700px) { .ko-sub { font-size: 32px; } }
+
+/* 고르기 칸 */
+.ko-grid { flex: 1; height: auto; min-height: 0; }
+.ko-cell { flex-direction: column; gap: 8px; }
+.ko-em { font-size: 1.6em; line-height: 1; }
+.ko-word { font-size: 72px; }
+.ko-cell.hint { border-color: var(--accent); box-shadow: 0 0 0 12px var(--accent) inset; }
+
+/* 화면 전체 누름판 */
+.ko-pad {
+  flex: 1; margin: 16px; border: 6px solid var(--fg); border-radius: var(--radius);
+  background: #13294a; color: var(--fg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center;
+}
+.ko-read { font-size: 160px; font-weight: 800; letter-spacing: .08em; }
+.ko-syl { font-size: 140px; font-weight: 800; letter-spacing: .15em; }
+.ko-syl span.on, .ko-dots .dot.on { color: var(--accent); }
+.ko-dots { font-size: 64px; letter-spacing: .4em; color: #5d7391; }
+
+/* 학생 C: 색 대비가 큰 큰 칸(빨강·파랑·노랑·초록) */
+.mode-C .c0 { background: var(--red); }
+.mode-C .c1 { background: var(--blue); }
+.mode-C .c2 { background: var(--yellow); color: #000; }
+.mode-C .c3 { background: var(--green); }
+.mode-C .c2 .ko-syl span.on, .mode-C .c2 .ko-dots .dot.on { color: #7a0000; }
+.mode-C .ko-syl span.on, .mode-C .ko-dots .dot.on { color: #fff; text-shadow: 0 0 6px #000; }
+.mode-C .ko-dots { color: rgba(0, 0, 0, .35); }
+
+/* 관찰 기록(교사용) */
+.ko-log { padding: 16px 24px; font-size: 24px; overflow: auto; }
+.ko-log h2 { font-size: 28px; margin: 0 0 8px; }
+.ko-note { margin: 0 0 12px; color: #c9d6e6; }
+.ko-log-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.ko-log-name { min-width: 9em; }
+.ko-log-btn { font-size: 22px; padding: 10px 16px; border-radius: 12px; border: 3px solid #888; background: #222; color: #fff; }
+.ko-log-btn[aria-pressed="true"] { border-color: var(--accent); background: #3a3200; }
+.ko-next { display: inline-block; margin: 20px 0; font-size: 32px; padding: 16px 28px; border-radius: 16px; border: 4px solid var(--accent); background: #13294a; color: #fff; text-decoration: none; }
+
+/* 일차 고르기 */
+.ko-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; padding: 16px; }
+.ko-day { display: block; border: 5px solid var(--fg); border-radius: var(--radius); background: #13294a; color: var(--fg); text-decoration: none; padding: 16px 20px; }
+.ko-day b { display: block; font-size: 48px; color: var(--accent); }
+.ko-day span { display: block; font-size: 30px; }
+.ko-day small { display: block; font-size: 20px; color: #c9d6e6; margin-top: 6px; }
+@media (max-width: 700px) { .ko-word { font-size: 52px; } .ko-read { font-size: 112px; } .ko-syl { font-size: 96px; } }

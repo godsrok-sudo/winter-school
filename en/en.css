@@ -1,0 +1,449 @@
+/* 겨울 계절학교 영어 영역 전용 보조 스타일 (shared/style.css 위에 얹는다). 담당: Antigravity. */
+
+.en-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 교사 줄 확장 요소 */
+.ws-teacher .en-spacer { flex: 1 1 auto; }
+.ws-teacher .en-badge {
+  font-size: 18px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #13294a;
+  color: var(--accent);
+  border: 1px solid #446;
+  font-weight: 700;
+}
+
+/* 교사 안내 서랍(기본 숨김, 교사 버튼으로 토글) */
+.en-tip-panel {
+  background: #102038;
+  border-bottom: 3px solid var(--accent);
+  padding: 14px 20px;
+  font-size: 22px;
+  line-height: 1.5;
+}
+.en-tip-panel[hidden] { display: none; }
+.en-tip-panel p { margin: 4px 0; }
+.en-tip-panel strong { color: var(--accent); }
+
+/* 영어 활동 메인 무대 */
+.en-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 66px);
+  padding: 16px 20px 20px;
+  gap: 16px;
+}
+
+.en-stage.en-fullscreen-pad {
+  padding: 12px;
+}
+
+/* 상단 진행 안내 줄(학생 A·C용, 전맹 모드에서도 스크린리더로 읽힘) */
+.en-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.en-title {
+  margin: 0;
+  font-size: clamp(48px, 4.5vw, 56px);
+  font-weight: 800;
+  color: var(--accent);
+}
+.en-progress {
+  font-size: 26px;
+  font-weight: 700;
+  color: #dbe8ff;
+  background: #13294a;
+  border: 2px solid #5c7da8;
+  border-radius: 14px;
+  padding: 4px 16px;
+}
+
+/* 학생 A 대형 고대비 낱말 카드 */
+.en-word-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #13294a;
+  border: 6px solid var(--fg);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  text-align: center;
+}
+.en-word-main {
+  font-size: clamp(64px, 10vw, 120px);
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1.15;
+}
+.en-first-letter {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 8px;
+}
+.en-word-ko {
+  font-size: clamp(48px, 6vw, 64px);
+  font-weight: 700;
+  color: #ffffff;
+}
+.en-word-phrase {
+  font-size: clamp(48px, 4.5vw, 56px);
+  font-weight: 700;
+  color: var(--accent);
+}
+.en-phonics-tag {
+  font-size: 48px;
+  font-weight: 700;
+  background: #0b1a2e;
+  color: var(--accent);
+  border: 3px solid var(--accent);
+  border-radius: 16px;
+  padding: 6px 20px;
+}
+
+/* 초대형 색 칸 / 전맹 1칸 패드 */
+.en-big-pad {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 360px;
+  border-radius: var(--radius);
+  border: 8px solid var(--fg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+}
+.en-big-pad:active {
+  transform: scale(0.99);
+}
+
+/* 박자 점(3박자 두드리기 표시) */
+.en-beats {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+}
+.en-beat-dot {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 5px solid currentColor;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+}
+.en-beat-dot.filled {
+  background: currentColor;
+  color: #0b1a2e;
+}
+
+/* 선택지 그리드 변형 */
+.en-choices {
+  flex: 1 1 auto;
+  display: grid;
+  gap: 20px;
+  min-height: 320px;
+}
+.en-choices.n2 { grid-template-columns: 1fr 1fr; }
+.en-choices.n3 { grid-template-columns: repeat(3, 1fr); }
+
+.en-choice-btn {
+  border: 6px solid var(--fg);
+  border-radius: var(--radius);
+  background: #13294a;
+  color: var(--fg);
+  font-size: clamp(48px, 6.5vw, 84px);
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 20px;
+  cursor: pointer;
+  min-height: 220px;
+}
+.en-choice-btn .en-sub {
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 700;
+  opacity: 0.95;
+}
+.en-choice-btn.picked {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 10px var(--accent) inset;
+}
+.en-choice-btn.en-hint {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 10px var(--accent) inset;
+}
+.en-choice-btn.en-correct {
+  border-color: #69f0ae;
+  box-shadow: 0 0 0 12px #69f0ae inset;
+}
+
+/* 하단 큰 동작 버튼 줄 */
+.en-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.en-action-btn {
+  min-height: 110px;
+  border: 5px solid var(--fg);
+  border-radius: var(--radius);
+  background: #193863;
+  color: var(--fg);
+  font-size: clamp(48px, 4.5vw, 54px);
+  font-weight: 800;
+  padding: 16px 20px;
+  cursor: pointer;
+}
+.en-action-btn.primary {
+  background: var(--accent);
+  color: #0b1a2e;
+  border-color: #ffffff;
+}
+
+/* 문제 안내 문구 영역 (저시력 학생 A 기준 최소 48px) */
+.en-prompt-box {
+  background: #102440;
+  border: 4px solid #6c90bd;
+  border-radius: 18px;
+  padding: 16px 22px;
+  font-size: clamp(48px, 4.5vw, 56px);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 완료 및 교사 관찰 기록 화면 */
+.en-done-box {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: center;
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+}
+.en-done-banner {
+  background: #13294a;
+  border: 6px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 28px;
+  text-align: center;
+}
+.en-done-banner h2 {
+  margin: 0 0 8px;
+  font-size: clamp(44px, 6vw, 68px);
+  color: var(--accent);
+}
+.en-done-banner p {
+  margin: 0;
+  font-size: clamp(28px, 3.5vw, 40px);
+}
+
+.en-log-card {
+  background: #0d1829;
+  border: 3px solid #667;
+  border-radius: 18px;
+  padding: 18px 20px;
+  font-size: 22px;
+}
+.en-log-card h3 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  color: var(--accent);
+}
+.en-log-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.en-log-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #13294a;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.en-log-name {
+  min-width: 140px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.en-log-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.en-log-btns button {
+  font-size: 20px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 3px solid #aaa;
+  background: #1b3152;
+  color: #fff;
+  cursor: pointer;
+}
+.en-log-btns button.saved,
+.en-log-btns button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #0b1a2e;
+}
+.en-log-save-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.en-log-save-btn {
+  font-size: 20px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 3px solid var(--accent);
+  background: var(--accent);
+  color: #0b1a2e;
+  cursor: pointer;
+}
+.en-log-note {
+  width: 100%;
+  font: inherit;
+  font-size: 20px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid #889;
+  background: #07101f;
+  color: #fff;
+}
+.en-log-status {
+  margin: 10px 0 0;
+  font-size: 20px;
+  color: #a5f3c8;
+  min-height: 28px;
+}
+
+/* 일차 선택 화면 (en/index.html) */
+.en-index-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.en-index-head {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.en-index-head h1 {
+  margin: 8px 0;
+  font-size: clamp(44px, 6vw, 64px);
+  color: var(--accent);
+}
+.en-index-head p {
+  margin: 6px 0;
+  font-size: 24px;
+  color: #dbe8ff;
+}
+.en-day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+}
+.en-day-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--fg);
+  background: #13294a;
+  border: 5px solid var(--fg);
+  border-radius: var(--radius);
+  padding: 20px;
+  min-height: 170px;
+}
+.en-day-card:hover,
+.en-day-card:focus-visible {
+  border-color: var(--accent);
+  background: #1a3763;
+}
+.en-day-num {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.en-day-theme {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.en-day-words {
+  font-size: 24px;
+  color: #dbe8ff;
+  margin-top: auto;
+}
+
+/* 교사 관찰 기록 목록 서랍 (en/index.html) */
+.en-log-viewer {
+  margin-top: 28px;
+  background: #0d1829;
+  border: 3px solid #5c7da8;
+  border-radius: 18px;
+  padding: 18px 20px;
+  font-size: 20px;
+}
+.en-log-viewer h2 {
+  margin: 0 0 12px;
+  font-size: 26px;
+  color: var(--accent);
+}
+.en-log-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.en-log-list li {
+  background: #13294a;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+@media (max-width: 720px) {
+  .en-choices.n3 { grid-template-columns: 1fr; }
+  .en-action-row { grid-template-columns: 1fr; }
+}
